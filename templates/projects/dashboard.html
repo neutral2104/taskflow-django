@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard – TaskFlow{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center justify-content-between mb-4">
+  <div>
+    <h1 class="h3 mb-0 fw-bold">Dashboard</h1>
+    <p class="text-muted mb-0 small">Good to see you, {{ user.username }}!</p>
+  </div>
+  <a href="{% url 'projects:task_create' %}" class="btn btn-primary">
+    <i class="bi bi-plus-lg me-1"></i>New Task
+  </a>
+</div>
+
+<!-- Stats -->
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-xl-3">
+    <div class="card stat-card">
+      <div class="d-flex align-items-center gap-3">
+        <div class="rounded-3 d-flex align-items-center justify-content-center" style="width:44px;height:44px;background:#ede9fe;">
+          <i class="bi bi-folder2 fs-5" style="color:#7c3aed;"></i>
+        </div>
+        <div>
+          <div class="text-muted small">Projects</div>
+          <div class="fs-4 fw-bold">{{ projects.count }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="card stat-card">
+      <div class="d-flex align-items-center gap-3">
+        <div class="rounded-3 d-flex align-items-center justify-content-center" style="width:44px;height:44px;background:#dbeafe;">
+          <i class="bi bi-list-task fs-5" style="color:#1d4ed8;"></i>
+        </div>
+        <div>
+          <div class="text-muted small">Total Tasks</div>
+          <div class="fs-4 fw-bold">{{ total_tasks }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="card stat-card">
+      <div class="d-flex align-items-center gap-3">
+        <div class="rounded-3 d-flex align-items-center justify-content-center" style="width:44px;height:44px;background:#fef3c7;">
+          <i class="bi bi-hourglass-split fs-5" style="color:#d97706;"></i>
+        </div>
+        <div>
+          <div class="text-muted small">In Progress</div>
+          <div class="fs-4 fw-bold">{{ in_progress_tasks }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="card stat-card">
+      <div class="d-flex align-items-center gap-3">
+        <div class="rounded-3 d-flex align-items-center justify-content-center" style="width:44px;height:44px;background:#d1fae5;">
+          <i class="bi bi-check-circle fs-5" style="color:#065f46;"></i>
+        </div>
+        <div>
+          <div class="text-muted small">Completed</div>
+          <div class="fs-4 fw-bold">{{ done_tasks }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <!-- Projects -->
+  <div class="col-lg-5">
+    <div class="card h-100">
+      <div class="card-header d-flex align-items-center justify-content-between py-3 px-4">
+        <span><i class="bi bi-folder2 me-2 text-primary"></i>Your Projects</span>
+        <a href="{% url 'projects:project_create' %}" class="btn btn-sm btn-outline-primary">+ New</a>
+      </div>
+      <div class="card-body p-0">
+        {% if projects %}
+          {% for project in projects %}
+          <a href="{{ project.get_absolute_url }}" class="d-flex align-items-center justify-content-between px-4 py-3 text-decoration-none text-dark border-bottom hover-bg" style="transition:.15s;">
+            <div>
+              <div class="fw-600" style="font-weight:600;">{{ project.name }}</div>
+              <div class="text-muted small">{{ project.task_count }} task{{ project.task_count|pluralize }}</div>
+            </div>
+            <div class="text-end">
+              <div class="small text-muted">{{ project.completed_task_count }}/{{ project.task_count }} done</div>
+              {% if project.task_count > 0 %}
+              <div class="progress mt-1" style="height:4px;width:80px;">
+                <div class="progress-bar bg-primary" style="width:{% widthratio project.completed_task_count project.task_count 100 %}%"></div>
+              </div>
+              {% endif %}
+            </div>
+          </a>
+          {% endfor %}
+        {% else %}
+          <div class="text-center text-muted py-5">
+            <i class="bi bi-folder2-open fs-1 d-block mb-2 opacity-25"></i>
+            No projects yet.
+            <a href="{% url 'projects:project_create' %}">Create your first one</a>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Tasks -->
+  <div class="col-lg-7">
+    <div class="card h-100">
+      <div class="card-header d-flex align-items-center justify-content-between py-3 px-4">
+        <span><i class="bi bi-clock-history me-2 text-primary"></i>Recent Tasks</span>
+        <a href="{% url 'projects:task_list' %}" class="btn btn-sm btn-outline-primary">View all</a>
+      </div>
+      <div class="card-body p-0">
+        {% if recent_tasks %}
+          {% for task in recent_tasks %}
+          <div class="d-flex align-items-center justify-content-between px-4 py-3 border-bottom">
+            <div>
+              <a href="{{ task.get_absolute_url }}" class="fw-500 text-decoration-none text-dark" style="font-weight:500;">{{ task.title }}</a>
+              <div class="text-muted small">{{ task.project.name }}</div>
+            </div>
+            <div class="d-flex gap-2">
+              <span class="badge rounded-pill badge-{{ task.priority }}">{{ task.get_priority_display }}</span>
+              <span class="badge rounded-pill badge-{{ task.status }}">{{ task.get_status_display }}</span>
+            </div>
+          </div>
+          {% endfor %}
+        {% else %}
+          <div class="text-center text-muted py-5">
+            <i class="bi bi-inbox fs-1 d-block mb-2 opacity-25"></i>
+            No tasks yet.
+            <a href="{% url 'projects:task_create' %}">Create your first task</a>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

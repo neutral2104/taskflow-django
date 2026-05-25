@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% load crispy_forms_tags %}
+
+{% block title %}{{ action }} Task – TaskFlow{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-7">
+    <div class="d-flex align-items-center gap-2 mb-3">
+      {% if project %}
+      <a href="{{ project.get_absolute_url }}" class="text-muted text-decoration-none small">
+        <i class="bi bi-chevron-left"></i> {{ project.name }}
+      </a>
+      {% elif task %}
+      <a href="{{ task.get_absolute_url }}" class="text-muted text-decoration-none small">
+        <i class="bi bi-chevron-left"></i> Back
+      </a>
+      {% else %}
+      <a href="{% url 'projects:task_list' %}" class="text-muted text-decoration-none small">
+        <i class="bi bi-chevron-left"></i> Tasks
+      </a>
+      {% endif %}
+    </div>
+    <div class="card">
+      <div class="card-header py-3 px-4">
+        <h5 class="mb-0 fw-bold">
+          <i class="bi bi-{% if action == 'Create' %}plus-circle{% else %}pencil{% endif %} me-2 text-primary"></i>
+          {{ action }} Task
+        </h5>
+      </div>
+      <div class="card-body p-4">
+        <form method="post">
+          {% csrf_token %}
+          {{ form|crispy }}
+          <div class="d-flex gap-2 mt-3">
+            <button type="submit" class="btn btn-primary">
+              <i class="bi bi-check-lg me-1"></i>{{ action }} Task
+            </button>
+            <a href="{% if task %}{{ task.get_absolute_url }}{% elif project %}{{ project.get_absolute_url }}{% else %}{% url 'projects:task_list' %}{% endif %}"
+               class="btn btn-outline-secondary">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

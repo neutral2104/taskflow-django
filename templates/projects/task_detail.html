@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block title %}{{ task.title }} – TaskFlow{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center gap-3 mb-3">
+  <a href="{{ task.project.get_absolute_url }}" class="text-muted text-decoration-none small">
+    <i class="bi bi-chevron-left"></i> {{ task.project.name }}
+  </a>
+</div>
+
+<div class="row">
+  <div class="col-lg-8">
+    <div class="card">
+      <div class="card-header d-flex align-items-center justify-content-between py-3 px-4">
+        <h5 class="mb-0 fw-bold">{{ task.title }}</h5>
+        <div class="d-flex gap-2">
+          <a href="{% url 'projects:task_edit' task.pk %}" class="btn btn-sm btn-outline-primary">
+            <i class="bi bi-pencil me-1"></i>Edit
+          </a>
+          <a href="{% url 'projects:task_delete' task.pk %}" class="btn btn-sm btn-outline-danger">
+            <i class="bi bi-trash me-1"></i>Delete
+          </a>
+        </div>
+      </div>
+      <div class="card-body p-4">
+        {% if task.description %}
+        <p class="mb-0">{{ task.description }}</p>
+        {% else %}
+        <p class="text-muted fst-italic">No description provided.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card">
+      <div class="card-header py-3 px-4 fw-bold">Details</div>
+      <div class="card-body p-4">
+        <dl class="row mb-0">
+          <dt class="col-5 text-muted small">Project</dt>
+          <dd class="col-7">
+            <a href="{{ task.project.get_absolute_url }}" class="text-decoration-none">{{ task.project.name }}</a>
+          </dd>
+
+          <dt class="col-5 text-muted small">Status</dt>
+          <dd class="col-7"><span class="badge rounded-pill badge-{{ task.status }}">{{ task.get_status_display }}</span></dd>
+
+          <dt class="col-5 text-muted small">Priority</dt>
+          <dd class="col-7"><span class="badge rounded-pill badge-{{ task.priority }}">{{ task.get_priority_display }}</span></dd>
+
+          <dt class="col-5 text-muted small">Due Date</dt>
+          <dd class="col-7 small">{% if task.due_date %}{{ task.due_date|date:"M d, Y" }}{% else %}–{% endif %}</dd>
+
+          <dt class="col-5 text-muted small">Created</dt>
+          <dd class="col-7 small">{{ task.created_at|date:"M d, Y" }}</dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

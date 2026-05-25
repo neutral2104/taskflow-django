@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block title %}Delete {{ type|title }} – TaskFlow{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-5">
+    <div class="card border-danger">
+      <div class="card-header bg-danger text-white py-3 px-4">
+        <h5 class="mb-0"><i class="bi bi-exclamation-triangle me-2"></i>Confirm Deletion</h5>
+      </div>
+      <div class="card-body p-4 text-center">
+        <p class="mb-1 text-muted">You are about to permanently delete this {{ type }}:</p>
+        <h5 class="mb-3">{{ object }}</h5>
+        {% if type == "project" %}
+        <p class="text-danger small"><i class="bi bi-exclamation-circle me-1"></i>All tasks in this project will also be deleted.</p>
+        {% endif %}
+        <form method="post">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-danger me-2">
+            <i class="bi bi-trash me-1"></i>Yes, Delete
+          </button>
+          <a href="{{ object.get_absolute_url }}" class="btn btn-outline-secondary">Cancel</a>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

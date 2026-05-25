@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}TaskFlow{% endblock %}</title>
+
+  <!-- Bootstrap 5.3 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet" />
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --primary: #4f46e5;
+      --primary-dark: #3730a3;
+      --sidebar-width: 260px;
+    }
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background: #f8f9fc; }
+
+    /* ── Sidebar ── */
+    .sidebar {
+      position: fixed; top: 0; left: 0;
+      width: var(--sidebar-width); height: 100vh;
+      background: #1e1b4b; overflow-y: auto; z-index: 1000;
+      display: flex; flex-direction: column;
+    }
+    .sidebar-brand {
+      display: flex; align-items: center; gap: .6rem;
+      padding: 1.4rem 1.5rem; color: #fff;
+      text-decoration: none; font-weight: 700; font-size: 1.15rem;
+      border-bottom: 1px solid rgba(255,255,255,.08);
+    }
+    .sidebar-brand .brand-icon {
+      width: 32px; height: 32px; background: var(--primary);
+      border-radius: 8px; display: grid; place-items: center; font-size: 1rem;
+    }
+    .sidebar-nav { padding: 1rem 0; flex: 1; }
+    .sidebar-label {
+      font-size: .65rem; font-weight: 700; letter-spacing: .1em;
+      text-transform: uppercase; color: rgba(255,255,255,.35);
+      padding: .75rem 1.5rem .25rem;
+    }
+    .sidebar-link {
+      display: flex; align-items: center; gap: .75rem;
+      padding: .55rem 1.5rem; color: rgba(255,255,255,.65);
+      text-decoration: none; font-size: .875rem; font-weight: 500;
+      border-radius: 0; transition: all .15s;
+    }
+    .sidebar-link:hover, .sidebar-link.active {
+      color: #fff; background: rgba(255,255,255,.08);
+    }
+    .sidebar-link.active { border-left: 3px solid var(--primary); }
+    .sidebar-link i { font-size: 1rem; width: 20px; text-align: center; }
+
+    /* ── Main content ── */
+    .main-content {
+      margin-left: var(--sidebar-width);
+      min-height: 100vh;
+      display: flex; flex-direction: column;
+    }
+    .topbar {
+      background: #fff; border-bottom: 1px solid #e5e7eb;
+      padding: .75rem 2rem;
+      display: flex; align-items: center; justify-content: space-between;
+      position: sticky; top: 0; z-index: 100;
+    }
+    .page-content { padding: 2rem; flex: 1; }
+
+    /* ── Cards ── */
+    .card { border: 1px solid #e5e7eb; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,.04); }
+    .card-header { background: transparent; border-bottom: 1px solid #e5e7eb; font-weight: 600; }
+
+    /* ── Status / Priority badges ── */
+    .badge-todo      { background: #f3f4f6; color: #374151; }
+    .badge-in_progress { background: #dbeafe; color: #1d4ed8; }
+    .badge-done      { background: #d1fae5; color: #065f46; }
+    .badge-low       { background: #f0fdf4; color: #15803d; border: 1px solid #bbf7d0; }
+    .badge-medium    { background: #fffbeb; color: #b45309; border: 1px solid #fde68a; }
+    .badge-high      { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+
+    /* ── Stat cards ── */
+    .stat-card { border-radius: 12px; padding: 1.25rem 1.5rem; }
+
+    /* ── Responsive ── */
+    @media (max-width: 768px) {
+      .sidebar { transform: translateX(-100%); transition: transform .3s; }
+      .sidebar.open { transform: translateX(0); }
+      .main-content { margin-left: 0; }
+    }
+  </style>
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+{% if user.is_authenticated %}
+<!-- Sidebar -->
+<nav class="sidebar" id="sidebar">
+  <a href="{% url 'projects:dashboard' %}" class="sidebar-brand">
+    <div class="brand-icon"><i class="bi bi-check2-square text-white"></i></div>
+    TaskFlow
+  </a>
+  <div class="sidebar-nav">
+    <div class="sidebar-label">Main</div>
+    <a href="{% url 'projects:dashboard' %}" class="sidebar-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+      <i class="bi bi-grid-1x2"></i> Dashboard
+    </a>
+    <a href="{% url 'projects:project_list' %}" class="sidebar-link {% if 'project' in request.resolver_match.url_name %}active{% endif %}">
+      <i class="bi bi-folder2"></i> Projects
+    </a>
+    <a href="{% url 'projects:task_list' %}" class="sidebar-link {% if 'task' in request.resolver_match.url_name %}active{% endif %}">
+      <i class="bi bi-list-task"></i> All Tasks
+    </a>
+
+    <div class="sidebar-label mt-2">Quick Add</div>
+    <a href="{% url 'projects:project_create' %}" class="sidebar-link">
+      <i class="bi bi-folder-plus"></i> New Project
+    </a>
+    <a href="{% url 'projects:task_create' %}" class="sidebar-link">
+      <i class="bi bi-plus-circle"></i> New Task
+    </a>
+  </div>
+  <div style="padding: 1rem 1.5rem; border-top: 1px solid rgba(255,255,255,.08);">
+    <div style="color:rgba(255,255,255,.45); font-size:.8rem; margin-bottom:.5rem;">Signed in as</div>
+    <div style="color:#fff; font-weight:600; font-size:.9rem;">{{ user.username }}</div>
+    <a href="{% url 'accounts:logout' %}" class="sidebar-link ps-0 mt-2" style="color:rgba(255,100,100,.8);">
+      <i class="bi bi-box-arrow-left"></i> Logout
+    </a>
+  </div>
+</nav>
+
+<!-- Main -->
+<div class="main-content">
+  <div class="topbar">
+    <button class="btn btn-sm btn-outline-secondary d-md-none" onclick="document.getElementById('sidebar').classList.toggle('open')">
+      <i class="bi bi-list"></i>
+    </button>
+    <div class="d-flex align-items-center gap-2 ms-auto">
+      <span class="text-muted small">{{ user.email }}</span>
+      <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center" style="width:32px;height:32px;font-size:.8rem;font-weight:700;">
+        {{ user.username|first|upper }}
+      </div>
+    </div>
+  </div>
+
+  <div class="page-content">
+    {% if messages %}
+      {% for message in messages %}
+        <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show" role="alert">
+          {{ message }}
+          <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+      {% endfor %}
+    {% endif %}
+    {% block content %}{% endblock %}
+  </div>
+</div>
+
+{% else %}
+<!-- Unauthenticated layout -->
+<div class="min-vh-100 d-flex align-items-center justify-content-center" style="background: linear-gradient(135deg,#1e1b4b 0%,#4f46e5 100%);">
+  <div class="w-100" style="max-width:420px; padding: 1rem;">
+    {% if messages %}
+      {% for message in messages %}
+        <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show mb-3">
+          {{ message }}
+          <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+      {% endfor %}
+    {% endif %}
+    {% block auth_content %}{% endblock %}
+  </div>
+</div>
+{% endif %}
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>
