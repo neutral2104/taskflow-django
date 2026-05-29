@@ -12,6 +12,10 @@ DEBUG = os.environ.get("DEBUG", "True") == "True"
 
 ALLOWED_HOSTS = os.environ.get("ALLOWED_HOSTS", "localhost 127.0.0.1 taskflow-django-apj0.onrender.com").split()
 
+CSRF_TRUSTED_ORIGINS = [
+    "https://taskflow-django-apj0.onrender.com",
+]
+
 INSTALLED_APPS = [
     "django.contrib.admin",
     "django.contrib.auth",
